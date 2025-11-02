@@ -18,7 +18,7 @@ import { topProductsSalesData } from "@/features/products/service";
 
 export default function ProductsPage() {
     return (
-        <div className="flex flex-col sm:px-8 px-2 gap-4 py-8  w-full">
+        <div className="flex flex-col sm:px-8 px-2 gap-4 py-8  w-full ">
             <TopProductsSalesChart productsData={topProductsSalesData?.products || []} productsCount={5} />
             <div className="flex sm:justify-between sm:items-center flex-col sm:flex-row items-start">
                 <div className="flex sm:flex-row flex-col items-start sm:items-center sm:gap-8 w-full">
@@ -43,3 +43,4 @@ export default function ProductsPage() {
         </div>
     )
 }
+
