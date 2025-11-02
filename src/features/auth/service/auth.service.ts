@@ -14,55 +14,61 @@ export const authApi = createApi({
         fetchBaseQuery({
             baseUrl: '/api/auth',
             credentials: 'include',
+            prepareHeaders: (headers) => {
+                headers.set("x-api-key", "hello world")
+                return headers
+            }
         }),
         { maxRetries: 3 }
     ),
     tagTypes: ['Auth'],
-    endpoints: (builder) => ({
-        // Get current user
-        user: builder.query<User, void>({
-            query: () => ({
-                url: '/me',
-                cache: 'no-store' as RequestCache,
+    endpoints(builder) {
+        return {
+            // Get current user
+            user: builder.query<User, void>({
+                query: () => ({
+                    url: '/me',
+                    cache: 'no-store' as RequestCache,
+                }),
+                // Backend response follows this structure {data: {}, errors: [""], fieldErrors: {field: {message: ""}}}
+                transformResponse: (response: AuthResponse) => response.data.user,
+                providesTags: ['Auth'],
             }),
-            // Backend response follows this structure {data: {}, errors: [""], fieldErrors: {field: {message: ""}}}
-            transformResponse: (response: AuthResponse) => response.data.user,
-            providesTags: ['Auth'],
-        }),
 
-        // Login
-        login: builder.mutation<User, LoginType>({
-            query: (credentials) => ({
-                url: '/login',
-                method: 'POST',
-                body: credentials,
+            // Login
+            login: builder.mutation<User, LoginType>({
+                query: (credentials) => ({
+                    url: '/login',
+                    method: 'POST',
+                    body: credentials,
+                }),
+                transformResponse: (response: AuthResponse) => response.data.user,
+                invalidatesTags: ['Auth'],
+                transformErrorResponse
             }),
-            transformResponse: (response: AuthResponse) => response.data.user,
-            invalidatesTags: ['Auth'],
-            transformErrorResponse
-        }),
 
-        // Signup
-        signup: builder.mutation<User, NewUserType>({
-            query: (userData) => ({
-                url: '/signup',
-                method: 'POST',
-                body: userData,
+            // Signup
+            signup: builder.mutation<User, NewUserType>({
+                query: (userData) => ({
+                    url: '/signup',
+                    method: 'POST',
+                    body: userData,
+                }),
+                transformResponse: (response: AuthResponse) => response.data.user,
+                invalidatesTags: ['Auth'],
+                transformErrorResponse
             }),
-            transformResponse: (response: AuthResponse) => response.data.user,
-            invalidatesTags: ['Auth'],
-            transformErrorResponse
-        }),
 
-        // Logout
-        logout: builder.mutation<void, void>({
-            query: () => ({
-                url: '/logout',
-                method: 'POST',
+            // Logout
+            logout: builder.mutation<void, void>({
+                query: () => ({
+                    url: '/logout',
+                    method: 'POST',
+                }),
+                invalidatesTags: ['Auth'],
             }),
-            invalidatesTags: ['Auth'],
-        }),
-    }),
+        }
+    }
 })
 
 export const {
